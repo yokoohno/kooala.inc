@@ -286,3 +286,12 @@ Semua di `js/scene.js` (konstanta di bagian atas file):
 
 ## v77
 - Bubble nama Mili saat berkedip (peringatan jatuh tempo): latar kuning kini **solid `#ffd43b`** (sebelumnya krem transparan 50%), teks cokelat tua `#6b2100`. Kedip lebih tegas: opacity 1 ↔ 0.56 (sebelumnya 1 ↔ 0.35).
+
+## v78
+- Bubble peringatan Mili: lingkaran ikon (Zz) kini oranye `#e8590c` dengan ikon putih, dan tanda ⚠ kuning diganti lingkaran oranye + tanda seru putih (digambar sendiri) supaya jelas di latar kuning.
+- Bangku bulat pantry (2 buah) berwarna hitam.
+- Laptop Mili, YokoOno, dan Lennon **menutup** (layar rebah di atas keyboard, animasi halus) saat istirahat / kantor tutup / kursi kosong, dan terbuka lagi saat bekerja. Logika di `updateMonitors` (`m.hinge`).
+
+## v79
+- Bangku pantry: hanya bagian atas (dudukan + bantalan) yang hitam; kaki dan dasar kembali abu-abu seperti semula.
+- Keran pantry dipendekkan lagi (tiang 1.0 → 0.8; lengan, spout, aerator turun 0.2).
