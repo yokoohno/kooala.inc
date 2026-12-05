@@ -370,11 +370,11 @@
     const fz = PM.z1 - 0.3, F0 = TOP;
     box(null, 0.34, 0.12, 0.34, SX, F0 + 0.06, fz, STL);                                            // dudukan
     box(null, 0.22, 0.3, 0.22, SX, F0 + 0.27, fz, BLK);
-    box(null, 0.14, 1.0, 0.14, SX, F0 + 0.8, fz, BLK);                                              // tiang
-    box(null, 0.14, 0.14, 0.14, SX, F0 + 1.35, fz - 0.05, BLK);                                     // tikungan atas
-    box(null, 0.14, 0.14, 0.82, SX, F0 + 1.42, fz - 0.44, BLK);                                     // lengan gooseneck (melengkung ke depan)
-    box(null, 0.14, 0.14, 0.14, SX, F0 + 1.35, fz - 0.88, BLK);
-    box(null, 0.16, 0.5, 0.16, SX, F0 + 1.06, fz - 0.9, BLK); box(null, 0.2, 0.1, 0.2, SX, F0 + 0.77, fz - 0.9, '#7e848f', { cast: false });   // spout + aerator
+    box(null, 0.14, 0.8, 0.14, SX, F0 + 0.7, fz, BLK);                                              // tiang
+    box(null, 0.14, 0.14, 0.14, SX, F0 + 1.15, fz - 0.05, BLK);                                     // tikungan atas
+    box(null, 0.14, 0.14, 0.82, SX, F0 + 1.22, fz - 0.44, BLK);                                     // lengan gooseneck (melengkung ke depan)
+    box(null, 0.14, 0.14, 0.14, SX, F0 + 1.15, fz - 0.88, BLK);
+    box(null, 0.16, 0.5, 0.16, SX, F0 + 0.86, fz - 0.9, BLK); box(null, 0.2, 0.1, 0.2, SX, F0 + 0.57, fz - 0.9, '#7e848f', { cast: false });   // spout + aerator
     box(null, 0.5, 0.09, 0.09, SX + 0.32, F0 + 0.42, fz, BLK); box(null, 0.1, 0.1, 0.1, SX + 0.62, F0 + 0.42, fz, '#7e848f', { cast: false });   // tuas keran
     // microwave (menggantikan kompor): bodi, pintu kaca, panel kontrol, handle
     const MX = -1.65, MY = TOP, MZ = ZC + 0.08;
@@ -416,7 +416,7 @@
     PM_STOOL.z.forEach((zz) => {                                                                    // bangku bulat + piring makan (muncul saat ada yang makan)
       const g = new T.Group(); g.position.set(PM_STOOL.x, 0, zz); scene.add(g);
       const cyl = (r0, r1, h, y, col) => { const m = new T.Mesh(new T.CylinderGeometry(r0, r1, h, 20), M(col)); m.position.y = y; m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
-      cyl(0.62, 0.62, 0.1, 0.05, CH2); cyl(0.14, 0.14, 0.9, 0.5, CH); cyl(0.72, 0.72, 0.28, 0.92, LG); cyl(0.62, 0.62, 0.06, 1.08, '#dcdee3');
+      cyl(0.62, 0.62, 0.1, 0.05, CH2); cyl(0.14, 0.14, 0.9, 0.5, CH); cyl(0.72, 0.72, 0.28, 0.92, '#1b1c21'); cyl(0.62, 0.62, 0.06, 1.08, '#26272d');   // bangku: hanya dudukan (atas) hitam, kaki & dasar tetap abu-abu
       const pl = new T.Group(); pl.position.set(TX - 0.5, TH + 0.02, zz); pl.visible = false; scene.add(pl);
       const pc = (r0, h, y, col) => { const m = new T.Mesh(new T.CylinderGeometry(r0, r0, h, 18), M(col)); m.position.y = y; pl.add(m); };
       pc(0.4, 0.05, 0, '#f4f4f8'); pc(0.28, 0.03, 0.04, '#e9e9ee'); box(pl, 0.3, 0.14, 0.3, -0.02, 0.1, 0.02, '#e0a33a', { cast: false }); box(pl, 0.16, 0.1, 0.16, 0.14, 0.09, -0.1, '#6fbf5a', { cast: false });
@@ -873,6 +873,7 @@
     const screen = new T.Mesh(new T.PlaneGeometry(sw, sh), sm); screen.position.set(0, LH / 2 + 0.01, 0.035); hinge.add(screen);
     pacLogo(hinge, 0.17, 0, LH / 2, -0.027, '#e9ebef', true);   // logo besar di punggung layar
     const m = { owner, canvas: cvs, ctx: cvs.getContext('2d'), tex, mat: sm, lines: [], last: 0, state: '', scroll: 0 };
+    m.hinge = hinge;   // dipakai updateMonitors: laptop tertutup saat istirahat / tutup
     for (let i = 0; i < 14; i++) m.lines.push(genLine());
     if (owner) { lid.userData.emp = owner; screen.userData.emp = owner; base.userData.emp = owner; pickables.push(lid, screen, base); }
     monitors.push(m); drawMonitor(m, 'off');
@@ -1345,21 +1346,23 @@
     const alert = c.alert || '';                                   // mis. Mili: "⚠️ Ada yg jatuh tempo" menggantikan nama sampai dikonfirmasi
     const key = (online ? 'on' : 'off') + icon + sel + '|' + alert;
     if (key === c.tagKey) return; c.tagKey = key;
-    const label = alert || e.name;
+    const warn = /^⚠/.test(alert), label = warn ? alert.replace(/^⚠️?\s*/, '') : (alert || e.name), warnW = warn ? 62 : 0;   // tanda ⚠ digambar sendiri (lingkaran oranye + tanda seru putih) agar jelas di latar kuning
     const x = c.tagCv.getContext('2d'), h = c.tagCv.height;
     let fs = 48; const fnt = () => '600 ' + fs + 'px Fredoka, "Comic Sans MS", system-ui';
     x.font = fnt();
     while (fs > 26 && x.measureText(label).width + 240 > 1500) { fs -= 2; x.font = fnt(); }   // sangat panjang → kecilkan sedikit
-    const tw = x.measureText(label).width, need = Math.max(560, Math.ceil(tw + 240));         // kanvas dilebarkan mengikuti teks → pil tidak pernah terpotong, ujung membulat sempurna
+    const tw = x.measureText(label).width + warnW, need = Math.max(560, Math.ceil(tw + 240));         // kanvas dilebarkan mengikuti teks → pil tidak pernah terpotong, ujung membulat sempurna
     if (c.tagCv.width !== need) { c.tagCv.width = need; c.tag.scale.x = 6.2 * need / 560; c.tagTex.dispose(); }
     const w = c.tagCv.width; x.clearRect(0, 0, w, h); x.font = fnt();
     const ph = 88, pw = 100 + tw + 70, px = (w - pw) / 2, py = (h - ph) / 2;
     x.fillStyle = alert ? '#ffd43b' : 'rgba(255,255,255,.5)'; rr(x, px, py, pw, ph, ph / 2); x.fill();   // latar biasa 50% transparan; peringatan (Mili jatuh tempo) = kuning tegas, solid 100%
     if (alert) { x.save(); x.shadowColor = 'rgba(255,110,40,.95)'; x.shadowBlur = 26; x.lineWidth = 6; x.strokeStyle = 'rgba(232,89,12,.9)'; rr(x, px, py, pw, ph, ph / 2); x.stroke(); x.restore(); }   // soft glow oranye (hanya di garis tepi → latar tetap 50% transparan)
     x.lineWidth = sel ? 7 : 4; x.strokeStyle = alert ? '#e8590c' : e.color; rr(x, px, py, pw, ph, ph / 2); x.stroke();
-    x.fillStyle = e.color; x.beginPath(); x.arc(px + 46, h / 2, 34, 0, 7); x.fill();
-    drawIcon(x, icon, px + 46, h / 2, 24, '#1d2433');
-    x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = alert ? '#6b2100' : '#1d2433'; x.fillText(label, px + 94, h / 2 + 3);
+    x.fillStyle = alert ? '#e8590c' : e.color; x.beginPath(); x.arc(px + 46, h / 2, 34, 0, 7); x.fill();
+    if (alert) { x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke(); }
+    drawIcon(x, icon, px + 46, h / 2, 24, alert ? '#ffffff' : '#1d2433');
+    if (warn) { const wx = px + 94 + 26; x.fillStyle = '#e8590c'; x.beginPath(); x.arc(wx, h / 2, 25, 0, 7); x.fill(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = '#fff'; x.font = '800 38px Fredoka, system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('!', wx, h / 2 + 3); x.font = fnt(); }
+    x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = alert ? '#6b2100' : '#1d2433'; x.fillText(label, px + 94 + warnW, h / 2 + 3);
     x.fillStyle = online ? '#22c55e' : '#ef4444'; x.beginPath(); x.arc(px + 94 + tw + 30, h / 2, 15, 0, 7); x.fill();
     x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.95)'; x.stroke();
     c.tagTex.needsUpdate = true;
@@ -1928,6 +1931,12 @@
       const c = m.owner ? chars[m.owner] : null;
       let state = 'off';                                   // jam istirahat / tutup / kursi kosong → hitam polos
       if (c && (c.busy || c.mode === 'work')) state = (c.loc.kind === 'desk' && !c.path.length) ? 'live' : 'dim';
+      if (m.hinge) {                                       // laptop: tertutup saat istirahat / kantor tutup, terbuka saat kerja (animasi halus)
+        const tgt = state === 'off' ? Math.PI / 2 : -0.3;
+        if (m.ang === undefined) m.ang = tgt; else { const dtH = Math.min(0.1, Math.max(0, t - (m.ht === undefined ? t : m.ht))); m.ang += (tgt - m.ang) * Math.min(1, dtH * 6); }
+        m.ht = t; if (Math.abs(tgt - m.ang) < 0.002) m.ang = tgt;
+        m.hinge.rotation.x = m.ang; m.hinge.position.y = 0.08 + 0.05 * (m.ang + 0.3) / (Math.PI / 2 + 0.3);   // saat menutup, layar rebah di atas keyboard
+      }
       const fast = c && c.busy;
       if (state !== m.state) {
         m.state = state; m.mat.color.setScalar(state === 'dim' ? 0.45 : 1);
